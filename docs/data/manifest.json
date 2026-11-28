@@ -1,0 +1,1 @@
+{"scenarios":[{"id":"ring","title":"Single vortex ring","baseline":true},{"id":"collision","title":"Head-on two-ring collision","baseline":true},{"id":"hopf","title":"Hopf link","baseline":false}],"repo":"https://github.com/Frozen-In-Flames/schrodinger-flow-engine"}

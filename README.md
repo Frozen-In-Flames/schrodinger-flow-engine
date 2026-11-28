@@ -8,6 +8,41 @@ recovered from its phase. A classical MAC-grid Navier-Stokes solver is
 included as a comparison baseline, and the two are benchmarked against
 each other on the same vortex-ring problem on the same grid.
 
+## Live demo: the vorticity-preservation tool
+
+**https://frozen-in-flames.github.io/schrodinger-flow-engine/**
+
+A solver you cannot watch is just code. The demo is an instrument for
+inspecting the claim this engine makes: it replays recorded runs of BOTH
+C++ solvers (Schrodinger flow and the MAC Navier-Stokes baseline),
+started from the identical vortex-ring initial condition on the same
+32^3 grid, in sync. Nothing is simulated in the browser; the page is a
+replay and measurement tool over data exported from the engine
+(`tools/web_export.cpp`, manifests with full telemetry in `docs/data/`).
+
+What it shows:
+
+- **The chart**: tracked ring circulation vs time for both solvers,
+  with the quantized plateau `Gamma = 2*pi*hbar/m` drawn as a dashed
+  reference. On the recorded single-ring run the baseline's tracked
+  circulation falls to 1.9% of its initial value by t = 0.25 while the
+  Schrodinger ring's holds and recovers to 142% of its (relaxed)
+  initial value, moving toward the plateau. If the orange curve decayed
+  like the blue one, the value proposition below would be false; the
+  tool exists so anyone can check that it does not.
+- **Side-by-side 3D**: vorticity-magnitude slices (one fixed scale per
+  scenario, shared by both solvers) and, for the Schrodinger solver,
+  vortex-core points detected from wavefunction phase winding. The
+  baseline has no equivalent diagnostic and ships slices only; that
+  asymmetry is itself part of the point (its vorticity is a field that
+  diffuses; the Schrodinger solver's is a set of defects that persist).
+- **Telemetry console**: the engines' own per-step diagnostics
+  (circulation, max |div u|, total |winding|) streamed in sync with
+  playback, plus a metrics strip with retention percentages.
+- Scenarios: single ring, head-on two-ring collision (both solvers),
+  and the Hopf link (Schrodinger only; the chart switches to total
+  |winding|, the link's conserved quantity).
+
 ## Unique value proposition
 
 1. **Vorticity is topological.** Vortices are quantized defects of the

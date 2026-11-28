@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schrödinger Flow Engine — Live Demo</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --bg:#0b0e13; --panel:#12161d; --panel2:#171c25; --line:#232a36;
+    --text:#dbe2ec; --dim:#8b96a5; --sfe:#ffa94d; --base:#6cb2f5;
+    --cyan:#37e0e0; --good:#7ee2a0; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  header{padding:14px 16px 8px;border-bottom:1px solid var(--line)}
+  header h1{font-size:19px;margin:0 0 4px;font-weight:650;letter-spacing:.2px}
+  header h1 .thin{color:var(--dim);font-weight:400}
+  .caption{font-size:12.5px;color:var(--dim);line-height:1.45;max-width:1100px}
+  .caption b{color:var(--text);font-weight:600}
+  .caption a{color:var(--base)}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;
+    border-bottom:1px solid var(--line);background:var(--panel)}
+  .bar .group{display:flex;gap:4px;align-items:center}
+  .bar label{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;margin-right:2px}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer}
+  button.on{border-color:var(--sfe);color:var(--sfe)}
+  button:disabled{opacity:.35;cursor:default}
+  button.mode-on{border-color:var(--base);color:var(--base)}
+  #playBtn{min-width:74px}
+  input[type=range]{accent-color:var(--sfe)}
+  #scrub{flex:1 1 160px}
+  .tread{font-family:var(--mono);font-size:12px;color:var(--dim);white-space:nowrap}
+  main{display:grid;grid-template-columns:350px 1fr;gap:0;min-height:60vh}
+  #left{border-right:1px solid var(--line);background:var(--panel);padding:12px;
+    display:flex;flex-direction:column;gap:12px;min-width:0}
+  #views{display:flex;flex-direction:row;min-width:0;background:#05070a}
+  .viewwrap{position:relative;flex:1 1 0;min-width:0;min-height:420px}
+  .viewwrap + .viewwrap{border-left:1px solid var(--line)}
+  .viewwrap canvas{display:block}
+  .vlabel{position:absolute;top:8px;left:10px;font-size:12px;font-weight:600;
+    padding:3px 8px;border-radius:4px;background:rgba(5,7,10,.72);pointer-events:none}
+  .vlabel.sfe{color:var(--sfe)} .vlabel.base{color:var(--base)}
+  .vnote{position:absolute;bottom:8px;left:10px;font-size:11px;color:var(--dim);
+    padding:3px 8px;border-radius:4px;background:rgba(5,7,10,.72);pointer-events:none;max-width:90%}
+  h3{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--dim);margin:0 0 6px}
+  #metrics{display:grid;grid-template-columns:1fr;gap:8px}
+  @media (min-width:901px){
+    #views{position:sticky;top:0;height:100vh;align-self:start}
+    .viewwrap{min-height:0}
+  }
+  .mcard{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .mcard .who{font-size:11px;font-weight:700;margin-bottom:4px}
+  .mcard .row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;padding:1px 0}
+  .mcard .row span:first-child{color:var(--dim);white-space:nowrap}
+  .mcard .row span:last-child{white-space:nowrap}
+  #chart{width:100%;height:170px;display:block;background:var(--panel2);
+    border:1px solid var(--line);border-radius:8px}
+  #console{background:#05070a;border:1px solid var(--line);border-radius:8px;
+    font-family:var(--mono);font-size:11px;line-height:1.5;padding:8px 10px;
+    height:190px;overflow-y:auto;white-space:pre-wrap;word-break:break-all}
+  #console .l-sfe{color:var(--sfe)} #console .l-base{color:var(--base)}
+  #console .l-dim{color:var(--dim)}
+  .slicebox{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .slicebox .srow{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;padding:2px 0}
+  .slicebox .srow label{width:14px;color:var(--dim)}
+  .slicebox .srow input{flex:1}
+  .slicebox .srow .val{width:26px;text-align:right}
+  .chk{display:flex;gap:12px;font-size:12.5px;color:var(--dim);padding-top:4px;flex-wrap:wrap}
+  .legend{font-size:11.5px;color:var(--dim);line-height:1.5}
+  .legend .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 6px}
+  #status{font-family:var(--mono);font-size:12px;color:var(--cyan);padding:0 16px 10px}
+  @media (max-width:900px){
+    main{grid-template-columns:1fr}
+    #views{order:-1;flex-direction:column}
+    .viewwrap{min-height:320px}
+    .viewwrap + .viewwrap{border-left:none;border-top:1px solid var(--line)}
+    #left{border-right:none;border-top:1px solid var(--line)}
+    header h1{font-size:17px}
+  }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./three.module.min.js" } }
+</script>
+</head>
+<body>
+<header>
+  <h1>Schrödinger Flow Engine <span class="thin">— Live Demo: the vorticity-preservation tool</span></h1>
+  <div class="caption">
+    Recorded runs of the two C++ solvers in the
+    <a href="https://github.com/Frozen-In-Flames/schrodinger-flow-engine" target="_blank" rel="noopener">Schrödinger Flow Engine</a>
+    repo, replayed in sync in your browser — <b>nothing is simulated on this page</b>.
+    Both solvers start from the identical vortex-ring initial condition on the same 32³ grid.
+    The Schrödinger solver carries vorticity as quantized phase defects of a wavefunction;
+    the MAC Navier–Stokes baseline advects it classically and diffuses it.
+    Watch the chart: the baseline's circulation decays while the Schrödinger ring's holds and
+    recovers toward the quantized plateau Γ = 2πℏ/m. Slices show vorticity magnitude |∇×u|
+    (one fixed scale per scenario, shared by both solvers); dots are vortex-core piercings
+    detected exactly from phase winding — a diagnostic the baseline does not have, so it ships slices only.
+  </div>
+</header>
+
+<div class="bar">
+  <div class="group"><label>Scenario</label>
+    <button data-scen="ring" class="scen on">Single ring</button>
+    <button data-scen="collision" class="scen">Collision</button>
+    <button data-scen="hopf" class="scen">Hopf link</button>
+  </div>
+  <div class="group"><label>View</label>
+    <button data-mode="sfe" class="mode on">Schrödinger</button>
+    <button data-mode="baseline" class="mode">Baseline</button>
+    <button data-mode="split" class="mode">Side by side</button>
+  </div>
+  <div class="group">
+    <button id="playBtn">▶ Play</button>
+    <button id="restartBtn" title="Back to frame 0">⟲</button>
+  </div>
+  <input type="range" id="scrub" min="0" max="50" step="0.01" value="0">
+  <div class="tread" id="tread">frame 0 / 0 · t = 0.000</div>
+  <div class="group"><label>Speed</label>
+    <button data-speed="6" class="speed">6 fps</button>
+    <button data-speed="12" class="speed on">12 fps</button>
+    <button data-speed="24" class="speed">24 fps</button>
+  </div>
+</div>
+<div id="status">loading data…</div>
+
+<main>
+  <section id="left">
+    <div>
+      <h3>Metrics at playhead</h3>
+      <div id="metrics">
+        <div class="mcard" id="mSfe">
+          <div class="who" style="color:var(--sfe)">SCHRÖDINGER FLOW</div>
+          <div class="row"><span>Γ circulation</span><span id="mSfeG">–</span></div>
+          <div class="row"><span>retention</span><span id="mSfeR">–</span></div>
+          <div class="row"><span>max |∇·u|</span><span id="mSfeD">–</span></div>
+          <div class="row"><span>total |winding|</span><span id="mSfeW">–</span></div>
+        </div>
+        <div class="mcard" id="mBase">
+          <div class="who" style="color:var(--base)">MAC NAVIER–STOKES</div>
+          <div class="row"><span>Γ circulation</span><span id="mBaseG">–</span></div>
+          <div class="row"><span>retention</span><span id="mBaseR">–</span></div>
+          <div class="row"><span>max |∇·u|</span><span id="mBaseD">–</span></div>
+          <div class="row"><span>vortex cores</span><span style="color:var(--dim)">no equivalent</span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 id="chartTitle">Circulation Γ vs time</h3>
+      <canvas id="chart"></canvas>
+      <div class="legend">Dashed line: quantized plateau 2πℏ/m. The claim under test is
+        falsifiable here: if the orange curve decayed like the blue one, the engine's
+        value proposition would be false.</div>
+    </div>
+    <div>
+      <h3>Slice position (grid index)</h3>
+      <div class="slicebox">
+        <div class="srow"><label>x</label><input type="range" id="slX" min="0" max="31" step="1" value="16"><span class="val" id="slXv">16</span></div>
+        <div class="srow"><label>y</label><input type="range" id="slY" min="0" max="31" step="1" value="16"><span class="val" id="slYv">16</span></div>
+        <div class="srow"><label>z</label><input type="range" id="slZ" min="0" max="31" step="1" value="16"><span class="val" id="slZv">16</span></div>
+        <div class="chk">
+          <label><input type="checkbox" id="ckPlanes" checked> slice planes</label>
+          <label><input type="checkbox" id="ckPoints" checked> vortex cores</label>
+          <label><input type="checkbox" id="ckSync" checked> sync cameras</label>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3>Telemetry console (per solver step, synced to playhead)</h3>
+      <div id="console"></div>
+    </div>
+    <div class="legend">
+      Vortex-core dot color: <span class="sw" style="background:#ff9f43"></span>winding +1
+      <span class="sw" style="background:#37e0e0"></span>winding −1.
+      A dot is a plaquette whose wrapped phase sum is ±2π, kept when the winding
+      sits where the component carrying the phase has amplitude ≥ 0.15 at all four
+      corners, or where the cell carries ≥ 10% of the frame's peak vorticity.
+      Without a filter, windings nucleate across the near-zero-amplitude far shell
+      (364 dots by t = 0.25 around a 43-cell ring, in cells with neither amplitude
+      nor vorticity); the two clauses are the measured-stable core definition
+      (full rationale in each scenario's manifest.json).
+      Data: engine snapshot export at 32³, vorticity quantized to 8 bit with one fixed
+      scale per scenario shared by both solvers (see each scenario's manifest.json).
+    </div>
+  </section>
+  <section id="views">
+    <div class="viewwrap" id="wrapSfe">
+      <div class="vlabel sfe">SCHRÖDINGER FLOW — wavefunction phase defects</div>
+      <div class="vnote" id="noteSfe"></div>
+    </div>
+    <div class="viewwrap" id="wrapBase" style="display:none">
+      <div class="vlabel base">MAC NAVIER–STOKES BASELINE — semi-Lagrangian advection</div>
+      <div class="vnote">Same initial condition, same grid. Vorticity slices only:
+        the baseline has no phase-winding diagnostic.</div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './OrbitControls.js';
+
+// ---------------- colormap (inferno-like, 9 stops) ----------------
+const STOPS = [[0,0,4],[27,12,65],[74,12,107],[120,28,109],[165,44,96],[207,68,70],
+               [237,105,37],[251,155,6],[247,209,61],[252,255,164]];
+const LUT = new Uint8Array(256*3);
+for (let i=0;i<256;i++){
+  const t=i/255*(STOPS.length-1), j=Math.min(STOPS.length-2,Math.floor(t)), f=t-j;
+  for (let c=0;c<3;c++) LUT[i*3+c]=Math.round(STOPS[j][c]*(1-f)+STOPS[j+1][c]*f);
+}
+
+// ---------------- state ----------------
+const qs = new URLSearchParams(location.search);
+const state = {
+  scen: qs.get('scenario') || 'ring',
+  mode: qs.get('mode') || 'sfe',
+  frame: parseFloat(qs.get('frame') || '0'),
+  playing: false, fps: 12,
+  slice: {x:16,y:16,z:16},
+  data: null,        // scenario manifest
+  vol: {},           // solver -> Uint8Array
+  cores: null,       // sfe cores frames
+  telPtr: {sfe:0, base:0},
+};
+if (qs.get('slice')){
+  const p = qs.get('slice').split(',').map(Number);
+  if (p.length===3) state.slice = {x:p[0],y:p[1],z:p[2]};
+}
+const N = 32, CELLS = N*N*N;
+const $ = id => document.getElementById(id);
+const status = m => { $('status').textContent = m; };
+
+// ---------------- three.js views ----------------
+function makeView(wrap){
+  const renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  wrap.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x05070a);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.01, 100);
+  camera.position.set(1.5, 1.02, 1.85);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.12;
+  controls.minDistance = 0.4; controls.maxDistance = 6;
+  const box = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),
+    new THREE.LineBasicMaterial({color:0x2c3646}));
+  scene.add(box);
+  // slice planes: canvas textures
+  const planes = {};
+  for (const axis of ['x','y','z']){
+    const cv = document.createElement('canvas'); cv.width = N; cv.height = N;
+    const tex = new THREE.CanvasTexture(cv);
+    tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter;
+    const mat = new THREE.MeshBasicMaterial({map:tex, side:THREE.DoubleSide,
+      transparent:true, opacity:0.9, depthWrite:true});
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1,1), mat);
+    mesh.renderOrder = 1;
+    scene.add(mesh);
+    planes[axis] = {mesh, cv, ctx: cv.getContext('2d'), tex};
+  }
+  planes.x.mesh.rotation.y = Math.PI/2;
+  planes.y.mesh.rotation.x = Math.PI/2;
+  // points
+  const pgeo = new THREE.BufferGeometry();
+  const pmat = new THREE.PointsMaterial({size:0.03, vertexColors:true,
+    sizeAttenuation:true});
+  const points = new THREE.Points(pgeo, pmat);
+  points.renderOrder = 3;
+  scene.add(points);
+  const view = {wrap, renderer, scene, camera, controls, planes, points,
+    lastInteract: 0};
+  controls.addEventListener('start', ()=>{ view.lastInteract = performance.now();
+    state.activeView = view; });
+  return view;
+}
+const viewSfe = makeView($('wrapSfe'));
+const viewBase = makeView($('wrapBase'));
+state.activeView = viewSfe;
+
+function resize(){
+  for (const v of [viewSfe, viewBase]){
+    if (v.wrap.style.display === 'none') continue;
+    const w = v.wrap.clientWidth, h = v.wrap.clientHeight;
+    if (w<2 || h<2) continue;
+    v.renderer.setSize(w,h);
+    v.camera.aspect = w/h; v.camera.updateProjectionMatrix();
+  }
+}
+addEventListener('resize', resize);
+
+// slice extraction: vol layout [z][y][x], x fastest.
+function drawSlice(view, vol, axis){
+  const {ctx, tex} = view.planes[axis];
+  const img = ctx.createImageData(N,N);
+  const s = state.slice;
+  for (let r=0;r<N;r++) for (let c=0;c<N;c++){
+    let ix,iy,iz;
+    if (axis==='z'){ ix=c; iy=N-1-r; iz=s.z; }
+    else if (axis==='x'){ ix=s.x; iy=N-1-r; iz=N-1-c; }
+    else { ix=c; iy=s.y; iz=r; }
+    const v = vol[(iz*N+iy)*N+ix];
+    const o=(r*N+c)*4, l=v*3;
+    img.data[o]=LUT[l]; img.data[o+1]=LUT[l+1]; img.data[o+2]=LUT[l+2];
+    img.data[o+3]= v<4 ? 40 : 255;
+  }
+  ctx.putImageData(img,0,0);
+  tex.needsUpdate = true;
+}
+function placePlanes(view){
+  const s = state.slice, p = view.planes;
+  p.x.mesh.position.set(s.x/N-0.5+0.5/N, 0, 0);
+  p.y.mesh.position.set(0, s.y/N-0.5+0.5/N, 0);
+  p.z.mesh.position.set(0, 0, s.z/N-0.5+0.5/N);
+  const show = $('ckPlanes').checked;
+  p.x.mesh.visible = p.y.mesh.visible = p.z.mesh.visible = show;
+}
+function setPoints(view, framePts){
+  const pos = new Float32Array(framePts.length*3);
+  const col = new Float32Array(framePts.length*3);
+  const cPos=[1.0,0.62,0.26], cNeg=[0.22,0.88,0.88];
+  framePts.forEach((p,i)=>{
+    pos[i*3]=p[0]/(2*N)-0.5; pos[i*3+1]=p[1]/(2*N)-0.5; pos[i*3+2]=p[2]/(2*N)-0.5;
+    const c = p[3]>0?cPos:cNeg;
+    col[i*3]=c[0]; col[i*3+1]=c[1]; col[i*3+2]=c[2];
+  });
+  view.points.geometry.dispose();
+  view.points.geometry = new THREE.BufferGeometry();
+  view.points.geometry.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  view.points.geometry.setAttribute('color', new THREE.BufferAttribute(col,3));
+  view.points.visible = $('ckPoints').checked;
+}
+
+// ---------------- data loading ----------------
+async function loadScenario(id){
+  status('loading ' + id + ' …');
+  const man = await (await fetch(`data/${id}/manifest.json`)).json();
+  state.data = man; state.vol = {}; state.cores = null;
+  const jobs = [];
+  for (const key of Object.keys(man.solvers)){
+    const sv = man.solvers[key];
+    jobs.push(fetch(`data/${id}/${sv.volume}`).then(r=>r.arrayBuffer())
+      .then(b=>{ state.vol[key]=new Uint8Array(b); }));
+    if (sv.cores) jobs.push(fetch(`data/${id}/${sv.cores}`).then(r=>r.json())
+      .then(j=>{ state.cores=j.frames; }));
+  }
+  await Promise.all(jobs);
+  state.frame = Math.min(state.frame, man.frames-1);
+  $('scrub').max = man.frames-1;
+  if (!man.solvers.baseline && state.mode!=='sfe') setMode('sfe');
+  document.querySelectorAll('.mode').forEach(b=>{
+    b.disabled = !man.solvers.baseline && b.dataset.mode!=='sfe';
+  });
+  $('chartTitle').textContent = chartUsesGamma()
+    ? 'Circulation Γ vs time — the claim, drawn' : 'Total |winding| vs time';
+  $('noteSfe').textContent =
+    `solver dt ${man.solvers.sfe.dt}, ${man.solvers.sfe.steps} steps · ` +
+    `|ω| scale 0–${man.scale.toFixed(1)} (shared)`;
+  resetConsole();
+  applyFrame(true);
+  status(`loaded ${id}: ${man.frames} frames @ 32³ · ` +
+    (chartUsesGamma()
+      ? `Γ₀ Schrödinger ${man.solvers.sfe.frameGamma[0].toFixed(3)}` +
+        (man.solvers.baseline ? ` · baseline ${man.solvers.baseline.frameGamma[0].toFixed(3)}` : '')
+      : `|W|₀ Schrödinger ${man.solvers.sfe.telemetry.winding[0]} · no baseline (link has no single-ring Γ)`));
+  resize();
+}
+
+// ---------------- console ----------------
+function fmtE(v){ return Math.abs(v)>=100|| (v!==0&&Math.abs(v)<0.001) ? v.toExponential(2) : v.toFixed(3); }
+function telLine(key, i){
+  const t = state.data.solvers[key].telemetry;
+  const tag = key==='sfe' ? 'SFE ' : 'BASE';
+  let s = `${tag} step ${String(t.step[i]).padStart(4,'0')}  t=${t.time[i].toFixed(4)}  ` +
+          (chartUsesGamma() ? `Γ=${t.gamma[i].toFixed(4)}  ` : '') +
+          `max|div u|=${fmtE(t.div[i])}`;
+  if (t.winding) s += `  |W|=${t.winding[i]}`;
+  return s;
+}
+function resetConsole(){
+  $('console').innerHTML=''; state.telPtr={sfe:0,base:0};
+  pushConsole(true);
+}
+function pushConsole(initial=false){
+  if (!state.data) return;
+  const tNow = state.data.frameTimes[Math.floor(state.frame)] ?? 0;
+  const box = $('console');
+  let added = false;
+  for (const key of ['sfe','baseline']){
+    const sv = state.data.solvers[key]; if (!sv) continue;
+    if (key==='baseline' && state.mode==='sfe') continue;
+    if (key==='sfe' && state.mode==='baseline') continue;
+    const t = sv.telemetry;
+    let p = state.telPtr[key==='sfe'?'sfe':'base'];
+    while (p < t.time.length && t.time[p] <= tNow + 1e-12){
+      const d = document.createElement('div');
+      d.className = key==='sfe' ? 'l-sfe' : 'l-base';
+      d.textContent = telLine(key, p);
+      box.appendChild(d); p++; added = true;
+    }
+    state.telPtr[key==='sfe'?'sfe':'base'] = p;
+  }
+  while (box.children.length > 42) box.removeChild(box.firstChild);
+  if (added || initial) box.scrollTop = box.scrollHeight;
+}
+
+// ---------------- chart ----------------
+function chartUsesGamma(){
+  const man = state.data; if (!man) return true;
+  if (man.chartSeries) return man.chartSeries === 'gamma';
+  return man.scenario !== 'hopf';
+}
+function drawChart(){
+  const cv = $('chart'); if (!state.data) return;
+  const dpr = Math.min(devicePixelRatio,2);
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W*dpr){ cv.width=W*dpr; cv.height=H*dpr; }
+  const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,W,H);
+  const man = state.data, padL=44, padR=10, padT=12, padB=20;
+  const iw=W-padL-padR, ih=H-padT-padB;
+  const useGamma = chartUsesGamma();
+  const series = [];
+  for (const key of ['sfe','baseline']){
+    const sv = man.solvers[key]; if (!sv) continue;
+    series.push({key, t: sv.telemetry.time,
+      y: useGamma ? sv.telemetry.gamma : sv.telemetry.winding,
+      color: key==='sfe' ? '#ffa94d' : '#6cb2f5'});
+  }
+  let tMax=0, yMax=0;
+  for (const s of series){ tMax=Math.max(tMax, s.t[s.t.length-1]);
+    for (const v of s.y) yMax=Math.max(yMax, v); }
+  if (useGamma) yMax = Math.max(yMax, man.quantizedCirculation*1.15);
+  yMax *= 1.08; if (yMax<=0) yMax=1;
+  const X=t=>padL+iw*t/tMax, Y=v=>padT+ih*(1-v/yMax);
+  g.strokeStyle='#2a3342'; g.fillStyle='#8b96a5'; g.font='10px ui-monospace,monospace';
+  g.lineWidth=1; g.beginPath();
+  for (let i=0;i<=4;i++){ const v=yMax*i/4, y=Y(v);
+    g.moveTo(padL,y); g.lineTo(W-padR,y);
+    g.fillText(useGamma? v.toFixed(2) : v.toFixed(0), 6, y+3); }
+  g.stroke();
+  g.fillText('t →', W-30, H-6);
+  if (useGamma){
+    const y=Y(man.quantizedCirculation);
+    g.strokeStyle='#37e0e0'; g.setLineDash([5,4]);
+    g.beginPath(); g.moveTo(padL,y); g.lineTo(W-padR,y); g.stroke(); g.setLineDash([]);
+    g.fillStyle='#37e0e0';
+    g.fillText(`2πℏ/m = ${man.quantizedCirculation.toFixed(3)}`, padL+6, y-4);
+  }
+  for (const s of series){
+    g.strokeStyle=s.color; g.lineWidth=1.6; g.beginPath();
+    s.t.forEach((t,i)=>{ const x=X(t), y=Y(s.y[i]); i?g.lineTo(x,y):g.moveTo(x,y); });
+    g.stroke();
+  }
+  const tNow = man.frameTimes[Math.floor(state.frame)] ?? 0;
+  g.strokeStyle='#dbe2ec'; g.lineWidth=1;
+  g.beginPath(); g.moveTo(X(tNow),padT); g.lineTo(X(tNow),padT+ih); g.stroke();
+}
+
+// ---------------- metrics + frame application ----------------
+function applyFrame(force=false){
+  if (!state.data) return;
+  const man = state.data;
+  const fi = Math.max(0, Math.min(man.frames-1, Math.floor(state.frame)));
+  if (state._fi === fi && !force) { drawChart(); return; }
+  state._fi = fi;
+  if (state.vol.sfe && (state.mode!=='baseline')){
+    drawSlice(viewSfe, state.vol.sfe, 'x'); drawSlice(viewSfe, state.vol.sfe, 'y');
+    drawSlice(viewSfe, state.vol.sfe, 'z'); placePlanes(viewSfe);
+    if (state.cores) setPoints(viewSfe, state.cores[fi]||[]);
+  }
+  if (state.vol.baseline && state.mode!=='sfe'){
+    drawSlice(viewBase, state.vol.baseline, 'x'); drawSlice(viewBase, state.vol.baseline, 'y');
+    drawSlice(viewBase, state.vol.baseline, 'z'); placePlanes(viewBase);
+  }
+  const t = man.frameTimes[fi];
+  $('tread').textContent = `frame ${fi} / ${man.frames-1} · t = ${t.toFixed(3)}`;
+  $('scrub').value = state.frame;
+  const set = (pre, sv)=>{
+    if (!sv){ $(pre+'G').textContent='–'; $(pre+'R').textContent='–'; $(pre+'D').textContent='–'; return; }
+    if (!chartUsesGamma()){ $(pre+'G').textContent='n/a — link';
+      $(pre+'R').textContent='–'; $(pre+'D').textContent=fmtE(sv.frameDiv[fi]); return; }
+    const g0 = sv.frameGamma[0], gv = sv.frameGamma[fi];
+    $(pre+'G').textContent = gv.toFixed(4);
+    $(pre+'R').textContent = g0 ? (100*gv/g0).toFixed(1)+' %' : '–';
+    $(pre+'D').textContent = fmtE(sv.frameDiv[fi]);
+  };
+  set('mSfe', man.solvers.sfe); set('mBase', man.solvers.baseline);
+  const tel = man.solvers.sfe.telemetry;
+  if (tel.winding){
+    const stepIdx = Math.min(tel.winding.length-1,
+      Math.round(t / (man.solvers.sfe.dt)));
+    $('mSfeW').textContent = tel.winding[stepIdx];
+  }
+  pushConsole();
+  drawChart();
+}
+
+// ---------------- modes / controls ----------------
+function setMode(m){
+  state.mode = m;
+  document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on', b.dataset.mode===m));
+  $('wrapSfe').style.display = m==='baseline' ? 'none':'block';
+  $('wrapBase').style.display = m==='sfe' ? 'none':'block';
+  state._fi = -1; resetConsole(); applyFrame(true); resize();
+}
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.querySelectorAll('.scen').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.scen').forEach(x=>x.classList.toggle('on', x===b));
+  state.scen=b.dataset.scen; state.frame=0; state._fi=-1; loadScenario(state.scen);
+});
+document.querySelectorAll('.speed').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.speed').forEach(x=>x.classList.toggle('on', x===b));
+  state.fps=+b.dataset.speed;
+});
+$('playBtn').onclick=()=>{
+  state.playing=!state.playing;
+  $('playBtn').textContent = state.playing?'⏸ Pause':'▶ Play';
+};
+$('restartBtn').onclick=()=>{ state.frame=0; state._fi=-1; resetConsole(); applyFrame(true); };
+$('scrub').oninput=e=>{ state.frame=parseFloat(e.target.value); applyFrame(); };
+for (const [id,key] of [['slX','x'],['slY','y'],['slZ','z']]){
+  $(id).oninput=e=>{ state.slice[key]=+e.target.value; $(id+'v').textContent=e.target.value;
+    state._fi=-1; applyFrame(true); };
+  if (qs.get('slice')){ $(id).value=state.slice[key]; $(id+'v').textContent=state.slice[key]; }
+}
+$('ckPlanes').onchange=()=>{ state._fi=-1; applyFrame(true); };
+$('ckPoints').onchange=()=>{ state._fi=-1; applyFrame(true); };
+if (qs.get('mode')) setMode(qs.get('mode'));
+document.querySelectorAll('.scen').forEach(x=>x.classList.toggle('on', x.dataset.scen===state.scen));
+
+// ---------------- main loop ----------------
+let last=performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=(now-last)/1000; last=now;
+  if (state.playing && state.data){
+    state.frame += dt*state.fps;
+    const maxF = state.data.frames-1;
+    if (state.frame > maxF){ state.frame = maxF; state.playing=false;
+      $('playBtn').textContent='▶ Play'; }
+    applyFrame();
+  }
+  const sync = $('ckSync').checked;
+  for (const v of [viewSfe, viewBase]){
+    if (v.wrap.style.display==='none') continue;
+    if (sync && state.activeView && v!==state.activeView &&
+        state.activeView.wrap.style.display!=='none'){
+      v.camera.position.copy(state.activeView.camera.position);
+      v.camera.quaternion.copy(state.activeView.camera.quaternion);
+    }
+    v.controls.update();
+    v.renderer.render(v.scene, v.camera);
+  }
+}
+loadScenario(state.scen).then(()=>{ resize(); requestAnimationFrame(loop); });
+</script>
+</body>
+</html>
