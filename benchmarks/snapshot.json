@@ -1,0 +1,11 @@
+{
+  "format": "sfe-snapshot-v1",
+  "N": 64,
+  "L": 1,
+  "hbarm": 0.05,
+  "dt": 0.001,
+  "time": 0.1,
+  "components": 2,
+  "dtype": "complex128",
+  "layout": "[component][z][y][x], interleaved re/im"
+}

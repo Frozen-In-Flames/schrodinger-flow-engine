@@ -1,0 +1,8 @@
+  [PASS] circulation quantization (plaquette windings are integers) -- plaquettes=2 (+1: 1, -1: 1), sum=+0
+  [PASS] negative control (irrotational field -> zero vortices) -- detected vortices = 0 (expect 0)
+  [PASS] divergence bound (relaxed state) -- normalised max|div| = 0.3975 (bar 0.55), normalised rms = 0.01467 (bar 0.020)
+  [PASS] ring translation speed vs Kelvin-Saffman -- dz=-0.0500, speed=-0.3333, Kelvin-Saffman=0.4020, ratio=-0.829 (bar: ratio in [-2.2, -0.25])
+  [PASS] determinism (identical runs -> identical hash) -- hash1=5121799eba8ada8c hash2=5121799eba8ada8c
+  [PASS] two-ring collision completes, circulation accounted -- total |winding| before=4 after=4, NaN=no
+  [PASS] baseline MAC projection + stable run -- max|div| after one projected step = 3.09e-13 (bar 0.05), NaN=no
+ALL TESTS PASS (0 failures)

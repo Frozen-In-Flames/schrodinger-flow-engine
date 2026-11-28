@@ -1,0 +1,5 @@
+Head-on collision of two rings (dt=0.001)
+before: vortex plaquettes=4, signed sum=+0, total |winding|=4
+after : vortex plaquettes=4, signed sum=+0, total |winding|=4
+t=0.30, max|div u|=0.2126, kinetic energy=0.00074, NaN=no
+total |winding| before=4 after=4

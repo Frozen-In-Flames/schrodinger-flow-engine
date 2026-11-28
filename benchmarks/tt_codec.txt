@@ -1,0 +1,5 @@
+snapshot: N=64, components=2, dense doubles = 1048576 (8.39 MB as float64)
+rank cap    storage    ratio   rel L2 err
+       4       6144   170.7x     9.78e-03
+       8      20480    51.2x     8.34e-04
+      16      73728    14.2x     5.09e-05

@@ -1,0 +1,5 @@
+Hopf-link initial state
+axis line (z=N/2 plane, comp 0), before: vortex plaquettes=1, signed sum=+1, total |winding|=1
+ring      (x=N/2 plane, comp 1), before: vortex plaquettes=2, signed sum=+0, total |winding|=2
+axis line (z=N/2 plane, comp 0), after : vortex plaquettes=1, signed sum=+1, total |winding|=1
+t=0.030, max|div u|=0.6658, NaN=no

@@ -1,0 +1,7 @@
+Emitter: ring injected every 40 steps at z=0.32
+  t=0.04: plane x=N/2: vortex plaquettes=2, signed sum=+0, total |winding|=2
+  t=0.08: plane x=N/2: vortex plaquettes=2, signed sum=+0, total |winding|=2
+  t=0.12: plane x=N/2: vortex plaquettes=2, signed sum=+0, total |winding|=2
+  t=0.16: plane x=N/2: vortex plaquettes=2, signed sum=+0, total |winding|=2
+  t=0.20: plane x=N/2: vortex plaquettes=2, signed sum=+0, total |winding|=2
+NaN=no

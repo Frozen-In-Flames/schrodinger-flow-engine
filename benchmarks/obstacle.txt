@@ -1,0 +1,2 @@
+Ring vs penalised sphere at z=0.30, r=0.085 (damp rate 2000)
+t=0.12: inside (0.8r): max rho=0.0001, mean rho=0.0000, max rho|u|=0.0000, max|u|=0.4028 | layer (0.8-1.15r) max rho|u|=0.6471 | exterior max|u|=1.0968, NaN=no

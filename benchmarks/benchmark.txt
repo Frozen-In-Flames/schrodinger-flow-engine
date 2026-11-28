@@ -1,0 +1,10 @@
+Benchmark: same ring, same grid (N=64), T=0.25
+baseline: MAC NS, semi-Lagrangian + vorticity confinement (eps=0.2), dt=0.0109 x 23 steps
+     t   Gamma_S   Gamma_B   corez_S   corez_B      div_S      div_B
+ 0.000    0.1694    0.1686    0.5047    0.5047    10.1384   1.41e+01
+ 0.050    0.1555    0.1553    0.4859    0.4859    10.3519   4.26e-14
+ 0.100    0.1456    0.1195    0.4672    0.4672     8.6102   4.97e-14
+ 0.150    0.1788    0.0791    0.4328    0.4875     8.3280   4.97e-14
+ 0.200    0.2109    0.0625    0.4453    0.5000     6.8477   3.20e-14
+ 0.250    0.2473    0.0474    0.4344    0.5203     4.2230   2.84e-14
+circulation retention: Schrodinger 1.459 (0.1694 -> 0.2473), baseline 0.281 (0.1686 -> 0.0474)

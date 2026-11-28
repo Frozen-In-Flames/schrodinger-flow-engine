@@ -1,0 +1,16 @@
+== C++ twin vs brute-force Python ==
+  [PASS] twin DFT amplitudes match brute force -- max err 2.78e-17
+  [PASS] twin product-form phases reproduce brute-force QFT -- max err 8.85e-16
+  [PASS] twin kinetic phases match brute force (alpha=0.00049348) -- max err 0.00e+00
+  [PASS] twin kinetic phases match brute force (alpha=0.35) -- max err 4.44e-16
+== Q# execution on the local simulator ==
+  (package: qdk)
+  [PASS] Q# QFT product-form test, all j
+  [PASS] Q# kinetic-phase Ramsey test, all j (alpha=0.00049348)
+  [PASS] Q# Ramsey negative control (+pi offset must fail), alpha=0.00049348
+  [PASS] Q# kinetic-phase Ramsey test, all j (alpha=0.35)
+  [PASS] Q# Ramsey negative control (+pi offset must fail), alpha=0.35
+== Simulator state dump vs brute force ==
+  [PASS] dumped state matches brute force (uniform + kinetic phase) -- max err 4.93e-05
+
+CONFORMANCE: PASS (all checks)

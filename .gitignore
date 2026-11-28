@@ -1,0 +1,5 @@
+build/
+*.bin
+qsharp/host/.venv/
+qsharp/host/vectors.json
+__pycache__/
