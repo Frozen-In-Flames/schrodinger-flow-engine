@@ -176,6 +176,13 @@ Timings quoted in this README were measured in a throttled sandbox
 unthrottled desktop core. Grid size is configurable (powers of two;
 64^3 default, 128^3 supported).
 
+**Reproducing the published numbers:** `tools/reproduce.sh` rebuilds
+from clean, reruns the benchmark, the test suite, and the Q#
+conformance run, and compares every headline figure in this README
+against `benchmarks/expected-results.json`, failing loudly on any
+drift. See `REPRODUCING.md` for what is compared and why the
+tolerances are what they are.
+
 ## Benchmark: vortex-ring circulation, Schrodinger vs Navier-Stokes
 
 Same ring (R = 0.20, core a = 0.05, circulation scale
